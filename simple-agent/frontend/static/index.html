@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Security & Pentest Control Center</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Material+Symbols+Outlined">
+<style>
+  :root {
+    --bg-dark: #0f172a;
+    --card-bg: #1e293b;
+    --card-border: #334155;
+    --accent-blue: #38bdf8;
+    --accent-purple: #818cf8;
+    --accent-green: #34d399;
+    --accent-amber: #fbbf24;
+    --accent-red: #f87171;
+    --text-primary: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  /* Header & Navigation */
+  header {
+    background: #0f172a;
+    border-bottom: 1px solid var(--card-border);
+    padding: 0.9rem 1.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .brand-icon {
+    color: var(--accent-blue);
+    font-size: 1.6rem;
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 0.5rem;
+    background: #1e293b;
+    padding: 0.25rem;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+  }
+  .tab-btn {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .tab-btn.active {
+    background: var(--accent-blue);
+    color: #0f172a;
+  }
+  
+  /* Main Container */
+  main {
+    flex: 1;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.5rem;
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  
+  /* KPI Cards Row */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .kpi-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .kpi-title { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi-value { font-size: 1.5rem; font-weight: 700; color: var(--text-primary); }
+  .kpi-sub { font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.4rem; }
+  
+  /* Status Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .badge.pass { background: rgba(52, 211, 153, 0.15); color: var(--accent-green); border: 1px solid rgba(52, 211, 153, 0.3); }
+  .badge.warn { background: rgba(251, 191, 36, 0.15); color: var(--accent-amber); border: 1px solid rgba(251, 191, 36, 0.3); }
+  .badge.missing { background: rgba(248, 113, 113, 0.15); color: var(--accent-red); border: 1px solid rgba(248, 113, 113, 0.3); }
+  
+  /* Quick Actions Control Bar */
+  .control-panel {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.2rem;
+    margin-bottom: 1.5rem;
+  }
+  .panel-header { font-size: 1rem; font-weight: 700; margin-bottom: 0.8rem; display: flex; align-items: center; justify-content: space-between; }
+  .action-buttons { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .action-btn {
+    padding: 0.7rem 1.2rem;
+    border: 1px solid var(--accent-blue);
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.1);
+    color: var(--accent-blue);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .action-btn:hover {
+    background: var(--accent-blue);
+    color: #0f172a;
+    box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
+  }
+  .action-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  /* Grid Sections */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 1.5rem;
+  }
+  .dash-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .card-header { font-size: 1rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--card-border); padding-bottom: 0.6rem; }
+  .info-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+  .info-item { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; border-bottom: 1px dashed rgba(255,255,255,0.05); padding-bottom: 0.4rem; }
+  .info-label { color: var(--text-muted); font-weight: 500; }
+  .info-val { font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+  
+  /* Report Log Box */
+  .report-box {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+  }
+  .report-content {
+    background: #0f172a;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    max-height: 400px;
+    overflow-y: auto;
+    color: #e2e8f0;
+  }
+  
+  /* Loading Overlay */
+  .loading-status {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+    color: var(--accent-blue);
+    font-weight: 600;
+  }
+  .loading-status.active { display: flex; }
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(56, 189, 248, 0.3);
+    border-top-color: var(--accent-blue);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  
+  /* Chat Tab Styles */
+  #chat-container {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    height: 70vh;
+    display: flex;
+    flex-direction: column;
+  }
+  #log { flex: 1; overflow-y: auto; padding: 1.2rem; }
+  .msg { margin: 0.8rem 0; }
+  .msg.user { text-align: right; }
+  .bubble {
+    display: inline-block;
+    padding: 0.8rem 1.1rem;
+    border-radius: 12px;
+    background: #0f172a;
+    border: 1px solid var(--card-border);
+    text-align: left;
+    max-width: 85%;
+    white-space: pre-wrap;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .msg.user .bubble { background: var(--accent-blue); color: #0f172a; font-weight: 600; border: none; }
+  form#chat-form {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-top: 1px solid var(--card-border);
+    background: var(--card-bg);
+  }
+  input.chat-input {
+    flex: 1;
+    padding: 0.8rem 1rem;
+    background: #0f172a;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+  }
+  
+  /* Cron Job Scheduler Styles */
+  .cron-form-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-group label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+  .form-group input, .form-group select {
+    padding: 0.7rem 0.9rem;
+    background: #0f172a;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+  }
+  .btn-submit {
+    grid-column: 1 / -1;
+    padding: 0.8rem;
+    background: var(--accent-blue);
+    color: #0f172a;
+    font-weight: 700;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+  .schedules-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .schedules-table th, .schedules-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 0.9rem;
+  }
+  .schedules-table th { background: #0f172a; font-weight: 600; color: var(--text-muted); }
+  .btn-icon { background: transparent; border: none; color: var(--accent-red); cursor: pointer; padding: 0.3rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="material-symbols-outlined brand-icon">security</span>
+    <span>Aperture Security & Pentest Control Center</span>
+  </div>
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('dashboard')">
+      <span class="material-symbols-outlined">dashboard</span> Dashboard
+    </button>
+    <button class="tab-btn" onclick="switchTab('chat')">
+      <span class="material-symbols-outlined">chat</span> Agent Console
+    </button>
+    <button class="tab-btn" onclick="switchTab('cron')">
+      <span class="material-symbols-outlined">schedule</span> Cron Scheduler
+    </button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- TAB 1: DASHBOARD VIEW -->
+  <div id="tab-dashboard" class="tab-content active">
+    
+    <!-- KPI Row -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-title">Target Domain</div>
+        <div class="kpi-value" style="font-size: 1.2rem; word-break: break-all;">cloud.aperturedata.io</div>
+        <div class="kpi-sub"><span class="badge pass">GCP Host</span> IP: 34.49.81.206</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Security Posture Score</div>
+        <div class="kpi-value" style="color: var(--accent-amber);">78 / 100</div>
+        <div class="kpi-sub"><span class="badge warn">B- Grade</span> Good Transport, Missing Headers</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Security Headers Audit</div>
+        <div class="kpi-value" style="color: var(--accent-red);">1 Pass / 5 Missing</div>
+        <div class="kpi-sub"><span class="badge missing">Action Required</span> CSP, X-Frame missing</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">SSL/TLS Security</div>
+        <div class="kpi-value" style="color: var(--accent-green);">TLS v1.3 Valid</div>
+        <div class="kpi-sub"><span class="badge pass">Let's Encrypt</span> Exp: Sep 14, 2026</div>
+      </div>
+    </div>
+
+    <!-- Quick Action Controls -->
+    <div class="control-panel">
+      <div class="panel-header">
+        <span>⚡ Interactive Pentest & Recon Trigger Control</span>
+        <div class="loading-status" id="dash-loader">
+          <div class="spinner"></div>
+          <span id="dash-loader-text">Running agent security assessment…</span>
+        </div>
+      </div>
+      <div class="action-buttons">
+        <button class="action-btn" onclick="triggerDashScan('Analyze the attack surface and security posture for cloud.aperturedata.io')">
+          <span class="material-symbols-outlined">radar</span> Full Attack Surface Scan
+        </button>
+        <button class="action-btn" onclick="triggerDashScan('Inspect HTTP security headers for https://cloud.aperturedata.io')">
+          <span class="material-symbols-outlined">shield_lock</span> Audit Security Headers
+        </button>
+        <button class="action-btn" onclick="triggerDashScan('Inspect SSL certificate details and validity for cloud.aperturedata.io')">
+          <span class="material-symbols-outlined">verified_user</span> Probe SSL/TLS Cert
+        </button>
+        <button class="action-btn" onclick="triggerDashScan('Probe public endpoints for cloud.aperturedata.io')">
+          <span class="material-symbols-outlined">travel_explore</span> Scan Public Endpoints
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Finding Cards Grid -->
+    <div class="cards-grid">
+      
+      <!-- Card 1: Security Headers -->
+      <div class="dash-card">
+        <div class="card-header">
+          <span>🔒 HTTP Security Headers Audit</span>
+          <span class="badge warn">5 Missing</span>
+        </div>
+        <ul class="info-list">
+          <li class="info-item">
+            <span class="info-label">Strict-Transport-Security</span>
+            <span class="badge pass">PASS</span>
+          </li>
+          <li class="info-item">
+            <span class="info-label">Content-Security-Policy</span>
+            <span class="badge missing">MISSING</span>
+          </li>
+          <li class="info-item">
+            <span class="info-label">X-Frame-Options</span>
+            <span class="badge missing">MISSING</span>
+          </li>
+          <li class="info-item">
+            <span class="info-label">X-Content-Type-Options</span>
+            <span class="badge missing">MISSING</span>
+          </li>
+          <li class="info-item">
+            <span class="info-label">Server Disclosure</span>
+            <span class="badge warn">Next.js Exposed</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Card 2: Transport & Network Security -->
+      <div class="dash-card">
+        <div class="card-header">
+          <span>🌐 Network & Transport Security</span>
+          <span class="badge pass">SECURE</span>
+        </div>
+        <ul class="info-list">
+          <li class="info-item">
+            <span class="info-label">Target IP Address</span>
+            <span class="info-val">34.49.81.206</span>
+          </li>
+          <li class="info-item">
+            <span class="info-label">Hosting Infrastructure</span>
+            <span class="info-val">Google Cloud (GCP)</span>
+          </li>
+          <li class="info-item">
+            <span class="info-label">TLS Protocol</span>
+            <span class="info-val">TLS v1.3</span>
+          </li>
+          <li class="info-item">
+            <span class="info-label">Cipher Suite</span>
+            <span class="info-val" style="font-size:0.75rem;">TLS_AES_256_GCM_SHA384</span>
+          </li>
+          <li class="info-item">
+            <span class="info-label">Certificate Subject</span>
+            <span class="info-val">*.cloud.aperturedata.io</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Card 3: Endpoint Probing -->
+      <div class="dash-card">
+        <div class="card-header">
+          <span>🔍 Public Endpoint Access Matrix</span>
+          <span class="badge pass">NORMAL</span>
+        </div>
+        <ul class="info-list">
+          <li class="info-item">
+            <span class="info-label">Application Root (<code>/</code>)</span>
+            <span class="badge pass">200 OK</span>
+          </li>
+          <li class="info-item">
+            <span class="info-label">Robots File (<code>/robots.txt</code>)</span>
+            <span class="badge pass">404 Hidden</span>
+          </li>
+          <li class="info-item">
+            <span class="info-label">Health Check (<code>/health</code>)</span>
+            <span class="badge pass">404 Hidden</span>
+          </li>
+          <li class="info-item">
+            <span class="info-label">API Root (<code>/api</code>)</span>
+            <span class="badge pass">404 Hidden</span>
+          </li>
+          <li class="info-item">
+            <span class="info-label">OpenAPI Schema (<code>/openapi.json</code>)</span>
+            <span class="badge pass">404 Hidden</span>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Detailed Assessment Report Feed -->
+    <div class="report-box">
+      <div class="card-header" style="margin-bottom:1rem; border:none;">
+        <span>📋 Cumulative Security Audit Report Log (Memory Synchronized)</span>
+        <span style="font-size:0.8rem; color:var(--text-muted);" id="report-timestamp">Last updated: Live</span>
+      </div>
+      <div class="report-content" id="report-text">Click any action button above to execute a live security scan and update the assessment report log...</div>
+    </div>
+
+  </div>
+
+  <!-- TAB 2: AGENT CHAT CONSOLE -->
+  <div id="tab-chat" class="tab-content">
+    <div id="chat-container">
+      <div id="log"></div>
+      <form id="chat-form">
+        <input class="chat-input" id="chat-input" placeholder="Type a message or instruction for the Pentest Agent..." autocomplete="off">
+        <button type="submit" class="action-btn" style="background:var(--accent-blue); color:#0f172a;">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TAB 3: CRON SCHEDULER -->
+  <div id="tab-cron" class="tab-content">
+    
+    <div class="cron-form-card">
+      <div class="panel-header">⏰ Configure Scheduled Pentest Cron Job</div>
+      <p style="font-size:0.9rem; color:var(--text-muted);">Set up recurring automated security scans for <code>cloud.aperturedata.io</code>. The agent will execute scans on the defined schedule and update session findings.</p>
+      
+      <form id="cron-form" onsubmit="createCronJob(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Job Name</label>
+            <input type="text" id="cron-name" value="Daily Attack Surface Audit" required>
+          </div>
+          <div class="form-group">
+            <label>Target Domain</label>
+            <input type="text" id="cron-target" value="cloud.aperturedata.io" required>
+          </div>
+          <div class="form-group">
+            <label>Scan Action</label>
+            <select id="cron-action">
+              <option value="Analyze Attack Surface">Analyze Full Attack Surface</option>
+              <option value="Audit Security Headers">Audit Security Headers</option>
+              <option value="Probe SSL Certificate">Probe SSL/TLS Certificate</option>
+              <option value="Scan Public Endpoints">Scan Public Endpoints</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Schedule / Frequency</label>
+            <select id="cron-freq" onchange="updateCronExpr()">
+              <option value="0 * * * *">Every Hour (0 * * * *)</option>
+              <option value="0 */6 * * *">Every 6 Hours (0 */6 * * *)</option>
+              <option value="0 0 * * *" selected>Daily at Midnight (0 0 * * *)</option>
+              <option value="0 0 * * 0">Weekly on Sunday (0 0 * * 0)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-submit">➕ Schedule Recurring Pentest Job</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Active Schedules Table -->
+    <div class="dash-card">
+      <div class="card-header">
+        <span>📋 Active Scheduled Assessment Jobs</span>
+        <button class="action-btn" style="padding:0.3rem 0.6rem; font-size:0.8rem;" onclick="loadSchedules()">🔄 Refresh List</button>
+      </div>
+      <table class="schedules-table">
+        <thead>
+          <tr>
+            <th>Job Name</th>
+            <th>Target</th>
+            <th>Scan Action</th>
+            <th>Schedule</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="schedules-body">
+          <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Loading schedules...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</main>
+
+<script>
+// Navigation Tab Switching
+function switchTab(tabName) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  
+  const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.textContent.toLowerCase().includes(tabName));
+  if (activeBtn) activeBtn.classList.add('active');
+  
+  const content = document.getElementById('tab-' + tabName);
+  if (content) content.classList.add('active');
+  
+  if (tabName === 'cron') loadSchedules();
+}
+
+// Element helper
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+// Dashboard Interactive Scan Trigger
+async function triggerDashScan(promptText) {
+  const loader = document.getElementById('dash-loader');
+  const loaderText = document.getElementById('dash-loader-text');
+  const reportBox = document.getElementById('report-text');
+  const timestamp = document.getElementById('report-timestamp');
+  
+  loaderText.textContent = "Executing pentest agent assessment...";
+  loader.classList.add('active');
+  document.querySelectorAll('.action-btn').forEach(b => b.disabled = true);
+  
+  try {
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: promptText })
+    });
+    const raw = await res.text();
+    let data;
+    try { data = JSON.parse(raw); } catch { data = { parts: [{ text: raw }] }; }
+    
+    const parts = data.parts || [];
+    const fullReply = parts.map(p => p.text || "").join("\n").trim();
+    
+    reportBox.textContent = fullReply || "(No text reply returned)";
+    timestamp.textContent = "Last updated: " + new Date().toLocaleTimeString();
+    
+    // Append to Chat log as well
+    appendChatMessage("user", promptText);
+    appendChatMessage("agent", fullReply);
+  } catch (err) {
+    reportBox.textContent = "Error executing scan: " + err.message;
+  } finally {
+    loader.classList.remove('active');
+    document.querySelectorAll('.action-btn').forEach(b => b.disabled = false);
+  }
+}
+
+// Chat Helper
+const chatLog = document.getElementById('log');
+function appendChatMessage(role, text) {
+  const m = el('div', 'msg ' + role);
+  const b = el('div', 'bubble', text);
+  m.appendChild(b);
+  chatLog.appendChild(m);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+document.getElementById('chat-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const input = document.getElementById('chat-input');
+  const val = input.value.trim();
+  if (!val) return;
+  
+  appendChatMessage('user', val);
+  input.value = '';
+  
+  const agentBubble = el('div', 'msg agent');
+  const b = el('div', 'bubble', 'Thinking and executing security tools...');
+  agentBubble.appendChild(b);
+  chatLog.appendChild(agentBubble);
+  
+  try {
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: val })
+    });
+    const data = await res.json();
+    const reply = (data.parts || []).map(p => p.text || "").join("\n").trim();
+    b.textContent = reply || "(No response)";
+  } catch (err) {
+    b.textContent = "Error: " + err.message;
+  }
+});
+
+// Cron Job Manager Functions
+async function loadSchedules() {
+  const tbody = document.getElementById('schedules-body');
+  try {
+    const res = await fetch('/api/schedules');
+    const data = await res.json();
+    const schedules = data.schedules || [];
+    
+    if (!schedules.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No active cron jobs. Configure one above.</td></tr>';
+      return;
+    }
+    
+    tbody.innerHTML = '';
+    schedules.forEach(s => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${s.name}</strong></td>
+        <td><code>${s.target}</code></td>
+        <td>${s.action}</td>
+        <td><code>${s.cron}</code></td>
+        <td>
+          <span class="badge ${s.enabled ? 'pass' : 'warn'}" onclick="toggleSchedule('${s.id}')" style="cursor:pointer;">
+            ${s.enabled ? 'ACTIVE' : 'PAUSED'}
+          </span>
+        </td>
+        <td>
+          <button class="btn-icon" onclick="deleteSchedule('${s.id}')" title="Delete Schedule">
+            <span class="material-symbols-outlined">delete</span>
+          </button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--accent-red);">Failed to load schedules: ${err.message}</td></tr>`;
+  }
+}
+
+async function createCronJob(e) {
+  e.preventDefault();
+  const name = document.getElementById('cron-name').value;
+  const target = document.getElementById('cron-target').value;
+  const action = document.getElementById('cron-action').value;
+  const cron = document.getElementById('cron-freq').value;
+  
+  try {
+    await fetch('/api/schedules', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, target, action, cron, enabled: true })
+    });
+    alert('✅ Cron job created successfully!');
+    loadSchedules();
+  } catch (err) {
+    alert('Error creating cron job: ' + err.message);
+  }
+}
+
+async function toggleSchedule(id) {
+  await fetch(`/api/schedules/${id}/toggle`, { method: 'POST' });
+  loadSchedules();
+}
+
+async function deleteSchedule(id) {
+  if (confirm('Delete this scheduled scan job?')) {
+    await fetch(`/api/schedules/${id}`, { method: 'DELETE' });
+    loadSchedules();
+  }
+}
+</script>
+</body>
+</html>
